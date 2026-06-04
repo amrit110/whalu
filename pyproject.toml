@@ -13,7 +13,7 @@ dependencies = [
     "scipy==1.17.1",
     "numpy==2.4.4",
     "rich==15.0.0",
-    "google-cloud-storage==3.10.1",
+    "google-cloud-storage==3.11.0",
     "cryptography>=46.0.7",
 ]
 
