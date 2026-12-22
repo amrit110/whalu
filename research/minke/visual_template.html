@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When a whale calls, others go quieter</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:#04101a;color:#eaf4f7;font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}
+main{height:100vh;height:100svh;min-height:560px;display:grid;grid-template-rows:auto 1fr 30%;position:relative}
+h1{font-size:clamp(24px,4vw,46px);font-weight:650;letter-spacing:-.02em;line-height:1.1;padding:26px 5vw 6px;text-wrap:balance}
+.stage,.chart{position:relative;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#sea{cursor:grab;touch-action:pan-y}
+.say{position:absolute;font-size:clamp(15px,1.7vw,21px);font-weight:600;white-space:nowrap;transform:translate(-50%,0);opacity:0;transition:opacity .35s;pointer-events:none;text-shadow:0 0 12px #04101a,0 0 4px #04101a}
+#play{position:absolute;z-index:2;right:5vw;top:30px;width:44px;height:44px;border-radius:50%;border:1px solid #ffffff40;background:#ffffff12;color:#fff;font-size:15px;cursor:pointer}
+#play:focus-visible,summary:focus-visible{outline:2px solid #ffb454;outline-offset:3px}
+h1{padding-right:calc(5vw + 64px)}
+#tip{position:absolute;padding:5px 9px;border-radius:6px;background:#eaf4f7;color:#04101a;font-size:14px;font-weight:600;pointer-events:none;opacity:0;transform:translate(-50%,-130%);white-space:nowrap}
+details{padding:14px 5vw 40px;color:#a9c0c9;font-size:14px;max-width:900px}
+summary{cursor:pointer;color:#a9c0c9}
+details p{margin-top:10px}
+a{color:#8fd8ea}
+table{border-collapse:collapse;margin-top:12px;font-variant-numeric:tabular-nums}
+td,th{padding:3px 18px 3px 0;text-align:left}
+</style>
+</head>
+<body>
+<main>
+  <h1>When a whale calls, others go quieter</h1>
+  <button id="play" aria-label="Pause">❚❚</button>
+  <div class="stage"><canvas id="sea" role="img" aria-label="A whale calls. Its sound spreads across the sea. Behind the sound, other whales call less, then return to normal."></canvas>
+    <div class="say" id="s1">Calling</div><div class="say" id="s2"></div></div>
+  <div class="chart"><canvas id="curve" role="img" aria-label="Calls compared with usual. Steady before the sound arrives, 16 percent fewer from 10 to 40 seconds after, then back to usual."></canvas><div id="tip"></div></div>
+</main>
+<details>
+  <summary>About the data</summary>
+  <p>Minke whales off Kauai, Hawaii, 2016 to 2017. Colour and curve show how often slow-calling whales called compared with chance, using __TOTAL__ real call timings from 154 days. Each spark is one real call at its real distance and time (7,000 shown). Its height on screen is only for spacing. Up to 60 km is shown.</p>
+  <p>From 10 to 40 seconds after a call arrives, whales made 16% fewer calls than chance (95% range 13 to 19%). The pattern was found in 2013 to 2015 and confirmed on these later seasons. The first 10 seconds after each call are left neutral, because recorders can miss calls that overlap. Colours are lightly smoothed, and both the colours and the curve's height are stretched so the change is easy to see.</p>
+  <p>This shows that whales are affected by calls they hear. It does not show what the calls mean. Both periods used the same hydrophones. Not peer reviewed.</p>
+  <p>Data: <a href="https://doi.org/10.82144/505c7146">Guazzo, Naval Information Warfare Center Pacific</a>, via OBIS-SEAMAP, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>, analysed and redrawn here. Described in <a href="https://doi.org/10.3389/fmars.2022.897298">Martin et al. 2022</a>. The original researchers were not involved.</p>
+  <table id="tab"><tr><th>Seconds after sound arrives</th><th>Calls against usual</th></tr></table>
+</details>
+<script>
+const D=__DATA__;
+const $=id=>document.getElementById(id), sea=$('sea'), cur=$('curve'), g=sea.getContext('2d'), c=cur.getContext('2d');
+const C=1.5, T0=-7, T1=112, RATE=9;
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let t=still?45:T0, on=!still, last=0, far=30, hover=null, W=0,H=0,w=0,h=0;
+// Pull sparse cells toward "usual", then smooth lightly across neighbours.
+const K=150, base=D.field.map((r,i)=>r.map((v,j)=>D.lag[j]<10?1:(v*D.n[i][j]+K)/(D.n[i][j]+K)));
+const F=base.map((r,i)=>r.map((_,j)=>{let s=0,n=0;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const v=base[i+a]?.[j+b];if(v!==undefined){const q=(a?1:2)*(b?1:2);s+=v*q;n+=q}}return s/n}));
+const mix=(a,b,p)=>a+(b-a)*p, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function field(km,s){if(s<0)return 1;const y=clamp(km/5-.5,0,F.length-1),x=clamp(s/4-.5,0,F[0].length-1),i=y|0,j=x|0,i2=Math.min(i+1,F.length-1),j2=Math.min(j+1,F[0].length-1);
+  return mix(mix(F[i][j],F[i][j2],x-j),mix(F[i2][j],F[i2][j2],x-j),y-i)}
+const mids=D.curve.map((_,i)=>(D.rel[i]+D.rel[i+1])/2);
+function curve(s){if(s<=mids[0]||s>=mids[mids.length-1])return 1;const x=(s-mids[0])/3,i=x|0;return mix(D.curve[i],D.curve[i+1],x-i)}
+function colour(v){const p=clamp((v-.76)/.27,0,1);return 'rgb('+[mix(3,18,p),mix(12,112,p),mix(22,134,p)].map(Math.round)+')'}
+const byT=D.sparks.map(s=>({km:s[0],s:s[1]+Math.random(),y:s[2]/360})).sort((a,b)=>a.s-b.s);
+const whale=new Path2D('M30 0C24-7 8-9-6-6C-14-4-20-2-25-1C-30-3-34-8-38-9C-37-5-35-2-34 0C-35 2-37 5-38 9C-34 8-30 3-25 1C-20 2-14 4-6 6C8 9 24 7 30 0Z M10-6L2-15L4-6Z M10 6L2 15L4 6Z');
+function size(){const d=Math.min(devicePixelRatio||1,2);for(const k of [sea,cur]){const r=k.getBoundingClientRect();k.width=r.width*d;k.height=r.height*d;k.getContext('2d').setTransform(d,0,0,d,0,0)}
+  W=sea.clientWidth;H=sea.clientHeight;w=cur.clientWidth;h=cur.clientHeight}
+const ox=()=>Math.max(44,W*.07), px=()=>(W-ox()-18)/60, oy=()=>H*.52;
+function put(x,y,k,fill,glow,flip){g.save();g.translate(x,y);g.scale(flip?-k:k,k);g.shadowColor=fill;g.shadowBlur=glow;g.fillStyle=fill;g.fill(whale);g.restore()}
+function drawSea(){
+  const x0=ox(),y0=oy(),s=px();g.fillStyle=colour(1);g.fillRect(0,0,W,H);
+  if(t>0)for(let km=60;km>0;km-=.5){g.fillStyle=colour(t<km/C?1:field(km,t));g.beginPath();g.arc(x0,y0,km*s,-Math.PI/2,Math.PI/2);g.lineTo(x0-40*s,y0+km*s);g.lineTo(x0-40*s,y0-km*s);g.fill()}
+  const v=g.createLinearGradient(0,0,0,H);v.addColorStop(0,'#04101a');v.addColorStop(.16,'#04101a00');v.addColorStop(.84,'#04101a00');v.addColorStop(1,'#04101a');g.fillStyle=v;g.fillRect(0,0,W,H);
+  for(const p of byT){const a=t-p.s;if(a<0)break;if(a>4||p.s<10)continue;
+    const r=p.km*s,m=Math.min(r,H*.44),yy=(p.y*2-1)*m,xx=Math.sqrt(r*r-yy*yy);g.globalAlpha=(1-a/4)*.75;g.fillStyle='#d9fbff';g.beginPath();g.arc(x0+xx,y0+yy,1.7,0,7);g.fill()}
+  g.globalAlpha=1;
+  if(t>0&&t*C<66){const r=t*C*s;g.strokeStyle='#ffb454';g.lineWidth=3;g.shadowColor='#ffb454';g.shadowBlur=18;g.globalAlpha=clamp((66-t*C)/8,0,1);g.beginPath();g.arc(x0,y0,r,-Math.PI/2,Math.PI/2);g.stroke();g.shadowBlur=0;g.globalAlpha=1}
+  const k=clamp(W/1000,.62,1.25),pulse=t>-1.5&&t<3?1:0;put(x0,y0,k*(1+.12*pulse),'#ffb454',pulse?34:12,false);
+  const q=curve(t-far/C),dim=clamp((q-.76)/.24,0,1),X=x0+far*s;
+  g.globalAlpha=.32+.68*dim;put(X,y0,k,'#ffffff',4+20*dim,true);g.globalAlpha=1;
+  const a=$('s1'),b=$('s2'),rel=t-far/C;a.style.left=Math.max(x0,48)+'px';a.style.top=(y0+24*k+8)+'px';a.style.color='#ffc981';a.style.opacity=t>-2&&t<9?1:0;
+  const say=rel<-1?(t>2?far+' km away':''):rel<8?'Hears it':rel<40?'Calls less':rel<66?'Back to usual':'';
+  if(say)b.textContent=say;b.style.left=clamp(X,70,W-70)+'px';b.style.top=(y0+24*k+8)+'px';b.style.opacity=say?1:0;
+}
+const A=-12,B=88;
+const cx=s=>mix(w*.05+4,w*.95,(s-A)/(B-A)), cy=v=>mix(h-34,30,(v-.74)/(1.08-.74));
+function line(end){c.beginPath();mids.forEach((m,i)=>{if(m<=end)i?c.lineTo(cx(m),cy(D.curve[i])):c.moveTo(cx(m),cy(D.curve[i]))});if(end>mids[0]&&end<mids[mids.length-1])c.lineTo(cx(end),cy(curve(end)))}
+function drawCurve(){
+  c.clearRect(0,0,w,h);const rel=still?B:t-far/C,f=Math.max(12,Math.min(15,w/60));c.font='600 '+f+'px system-ui';
+  c.strokeStyle='#ffffff55';c.lineWidth=1;c.setLineDash([4,5]);c.beginPath();c.moveTo(cx(A),cy(1));c.lineTo(cx(B),cy(1));c.stroke();c.setLineDash([]);
+  c.strokeStyle='#ffb454';c.lineWidth=2;c.beginPath();c.moveTo(cx(0),16);c.lineTo(cx(0),h-26);c.stroke();
+  c.fillStyle='#ffc981';c.textAlign='left';c.fillText('sound arrives',cx(0)+8,22);
+  c.fillStyle='#a9c0c9';c.textAlign='right';c.fillText('usual calling',cx(B),cy(1)+f+8);
+  c.textAlign='center';for(const s of [20,40,60,80])c.fillText(s+' s',cx(s),h-10);
+  c.beginPath();c.moveTo(cx(4.5),cy(1));mids.forEach((m,i)=>{if(m>=4&&m<=43)c.lineTo(cx(m),cy(Math.min(1,D.curve[i])))});c.lineTo(cx(43),cy(1));c.closePath();c.fillStyle='#ffb45438';c.fill();
+  c.strokeStyle='#ffffff40';c.lineWidth=2;c.lineJoin='round';line(B);c.stroke();
+  c.strokeStyle='#ffffff';c.lineWidth=3;if(rel>mids[0]){line(rel);c.stroke()}
+  if(rel>A&&rel<B){c.fillStyle='#fff';c.beginPath();c.arc(cx(rel),cy(curve(rel)),6,0,7);c.fill()}
+  c.fillStyle='#fff';c.textAlign='left';c.font='700 '+clamp(w/38,19,34)+'px system-ui';c.fillText('16% fewer calls',cx(w<600?37:39),cy(.82));
+  const tip=$('tip');if(hover!==null){const i=clamp(Math.round((hover-mids[0])/3),0,mids.length-1),d=Math.round((D.curve[i]-1)*100);tip.textContent=(d>0?'+':'')+d+'% at '+Math.round(mids[i])+' s';tip.style.left=clamp(cx(mids[i]),60,w-60)+'px';tip.style.top=cy(D.curve[i])+'px';tip.style.opacity=1;c.fillStyle='#ffb454';c.beginPath();c.arc(cx(mids[i]),cy(D.curve[i]),5,0,7);c.fill()}else tip.style.opacity=0;
+}
+function draw(){drawSea();drawCurve()}
+function step(n){const d=Math.min(.05,(n-last)/1000);last=n;if(on){t+=d*RATE;if(t>T1)t=T0}draw();requestAnimationFrame(step)}
+function label(){$('play').textContent=on?'❚❚':'▶';$('play').setAttribute('aria-label',on?'Pause':'Play')}
+$('play').onclick=()=>{on=!on;label()};
+let drag=false;const move=e=>{const r=sea.getBoundingClientRect();far=clamp(Math.round((e.clientX-r.left-ox())/px()),10,55)};
+sea.onpointerdown=e=>{drag=true;sea.setPointerCapture(e.pointerId);move(e)};sea.onpointermove=e=>{if(drag)move(e)};sea.onpointerup=sea.onpointercancel=()=>drag=false;
+cur.onpointermove=e=>{const r=cur.getBoundingClientRect();hover=mix(A,B,(e.clientX-r.left-w*.05-4)/(w*.9-4))};cur.onpointerleave=()=>hover=null;
+$('tab').insertAdjacentHTML('beforeend',mids.map((m,i)=>'<tr><td>'+D.rel[i]+' to '+D.rel[i+1]+'</td><td>'+Math.round(D.curve[i]*100)+'%</td></tr>').join(''));
+window.demo={set:v=>{t=v;on=false;label();draw()}};
+addEventListener('resize',size);size();label();requestAnimationFrame(n=>{last=n;step(n)});
+</script>
+</body>
+</html>

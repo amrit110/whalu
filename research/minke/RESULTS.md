@@ -21,6 +21,21 @@ boing reaches it. Separations run from 3 to 60 km.
 Brackets are 95% intervals from resampling days. Losing 15% of calls would add 3.3 points of skipped
 cycles. Every season points the same way.
 
+## Follow-ups (rules in PREREG2.md, written first; all seasons already open)
+- **Closer callers, bigger dip: supported.** Tested on 2013 to 2015: 0.73 at 3 to 20 km, 0.76 at 20 to 40,
+  0.88 at 40 to 60. Far minus near 0.06 to 0.26. The later seasons, seen beforehand, agree (0.74, 0.83, 0.91).
+- **Fin whales: no effect.** 0.991 (0.975 to 1.010), 172 directed pairs, 37 days. Narrow enough to count.
+- **Wind noise: no effect found.** Calm 0.841, windy 0.832, difference -0.04 to 0.02.
+
+Exploratory, no rules set beforehand (`followups2.py`):
+- Skipped cycles do not rise at any distance (3 to 20 km: -0.7 points, -1.5 to 0.3).
+- When a boing lands before the next call, that call comes 1 to 5 s later than in slid data, in all 12
+  timing bins, 11 with intervals above 0. This fits a short pause. Rule 4 also counted cycles where the
+  call had already been made, which weakened it. This needs new data to confirm.
+
+## Visual
+`whale-calls-visual.html`, built by `visual_data.py` from the sealed seasons.
+
 ## What was changed along the way
 - The first four rules were replaced before opening the sealed seasons, after controls and review.
 - Slow callers became the main group because of discovery data.
