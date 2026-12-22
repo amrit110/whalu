@@ -3,106 +3,140 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>When a whale calls, others go quieter</title>
+<title>When a minke whale calls, others go quieter</title>
 <style>
 *{box-sizing:border-box;margin:0}
-html,body{height:100%}
-body{background:#04101a;color:#eaf4f7;font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}
-main{height:100vh;height:100svh;min-height:560px;display:grid;grid-template-rows:auto 1fr 30%;position:relative}
-h1{font-size:clamp(24px,4vw,46px);font-weight:650;letter-spacing:-.02em;line-height:1.1;padding:26px 5vw 6px;text-wrap:balance}
-.stage,.chart{position:relative;min-height:0}
+body{background:#fff;color:#14181b;font:15px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif}
+.wrap{max-width:1360px;margin:0 auto;padding:22px 28px 40px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:12px}
+h1{font-size:clamp(23px,2.7vw,36px);font-weight:700;letter-spacing:-.018em;line-height:1.12;text-wrap:balance}
+.sub{color:#5a646b;margin-top:4px;font-size:14px}
+#play{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid #b9c2c8;background:#fff;color:#14181b;font-size:14px;cursor:pointer}
+#play:hover{background:#f1f4f5}
+:focus-visible{outline:2px solid #14181b;outline-offset:2px}
+.plot{position:relative}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#sea{cursor:grab;touch-action:pan-y}
-.say{position:absolute;font-size:clamp(15px,1.7vw,21px);font-weight:600;white-space:nowrap;transform:translate(-50%,0);opacity:0;transition:opacity .35s;pointer-events:none;text-shadow:0 0 12px #04101a,0 0 4px #04101a}
-#play{position:absolute;z-index:2;right:5vw;top:30px;width:44px;height:44px;border-radius:50%;border:1px solid #ffffff40;background:#ffffff12;color:#fff;font-size:15px;cursor:pointer}
-#play:focus-visible,summary:focus-visible{outline:2px solid #ffb454;outline-offset:3px}
-h1{padding-right:calc(5vw + 64px)}
-#tip{position:absolute;padding:5px 9px;border-radius:6px;background:#eaf4f7;color:#04101a;font-size:14px;font-weight:600;pointer-events:none;opacity:0;transform:translate(-50%,-130%);white-space:nowrap}
-details{padding:14px 5vw 40px;color:#a9c0c9;font-size:14px;max-width:900px}
-summary{cursor:pointer;color:#a9c0c9}
-details p{margin-top:10px}
-a{color:#8fd8ea}
+#sea{border-radius:4px;cursor:ew-resize;touch-action:pan-y}
+.sea{height:clamp(300px,45vh,470px)}
+.row{display:grid;grid-template-columns:1.25fr 1.25fr .9fr;gap:30px;margin-top:20px}
+figure h2{font-size:15px;font-weight:700;line-height:1.3;margin-bottom:4px}
+figure h2 b{margin-right:8px}
+.small{height:clamp(220px,29vh,290px)}
+.tip{position:absolute;z-index:3;padding:4px 8px;border-radius:3px;background:#14181b;color:#fff;font-size:13px;pointer-events:none;opacity:0;transform:translate(-50%,-135%);white-space:nowrap}
+details{margin-top:22px;border-top:1px solid #dde3e6;padding-top:12px;color:#454f56;font-size:14px}
+summary{cursor:pointer;font-weight:600}
+details p{margin-top:9px;max-width:78ch}
+a{color:#1c5cab}
+.scroll{overflow-x:auto}
 table{border-collapse:collapse;margin-top:12px;font-variant-numeric:tabular-nums}
-td,th{padding:3px 18px 3px 0;text-align:left}
+td,th{padding:3px 20px 3px 0;text-align:left;white-space:nowrap}
+@media(max-width:900px){.row{grid-template-columns:1fr;gap:24px}.small{height:250px}.wrap{padding:18px 16px 32px}.sea{height:330px}}
 </style>
 </head>
 <body>
-<main>
-  <h1>When a whale calls, others go quieter</h1>
-  <button id="play" aria-label="Pause">❚❚</button>
-  <div class="stage"><canvas id="sea" role="img" aria-label="A whale calls. Its sound spreads across the sea. Behind the sound, other whales call less, then return to normal."></canvas>
-    <div class="say" id="s1">Calling</div><div class="say" id="s2"></div></div>
-  <div class="chart"><canvas id="curve" role="img" aria-label="Calls compared with usual. Steady before the sound arrives, 16 percent fewer from 10 to 40 seconds after, then back to usual."></canvas><div id="tip"></div></div>
-</main>
-<details>
-  <summary>About the data</summary>
-  <p>Minke whales off Kauai, Hawaii, 2016 to 2017. Colour and curve show how often slow-calling whales called compared with chance, using __TOTAL__ real call timings from 154 days. Each spark is one real call at its real distance and time (7,000 shown). Its height on screen is only for spacing. Up to 60 km is shown.</p>
-  <p>From 10 to 40 seconds after a call arrives, whales made 16% fewer calls than chance (95% range 13 to 19%). The pattern was found in 2013 to 2015 and confirmed on these later seasons. The first 10 seconds after each call are left neutral, because recorders can miss calls that overlap. Colours are lightly smoothed, and both the colours and the curve's height are stretched so the change is easy to see.</p>
-  <p>This shows that whales are affected by calls they hear. It does not show what the calls mean. Both periods used the same hydrophones. Not peer reviewed.</p>
-  <p>Data: <a href="https://doi.org/10.82144/505c7146">Guazzo, Naval Information Warfare Center Pacific</a>, via OBIS-SEAMAP, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>, analysed and redrawn here. Described in <a href="https://doi.org/10.3389/fmars.2022.897298">Martin et al. 2022</a>. The original researchers were not involved.</p>
-  <table id="tab"><tr><th>Seconds after sound arrives</th><th>Calls against usual</th></tr></table>
+<div class="wrap">
+<header><div><h1>When a minke whale calls, others go quieter</h1><p class="sub" id="sub"></p></div><button id="play" aria-label="Pause">❚❚</button></header>
+<div class="plot sea"><canvas id="sea" role="img" aria-label="A whale calls and its sound spreads. Whales at three distances call less, one after another, once the sound reaches them, then return to their usual rate."></canvas></div>
+<div class="row">
+  <figure><h2><b>a</b>Calling drops after the sound arrives</h2><div class="plot small"><canvas id="pa" role="img" aria-label="Change in calling against seconds since the sound arrived, for two separate periods. Both fall by over 20 percent near 20 seconds and recover by about 45 seconds."></canvas><div class="tip" id="ta"></div></div></figure>
+  <figure><h2><b>b</b>The quiet spell travels with the sound</h2><div class="plot small"><canvas id="pb" role="img" aria-label="Change in calling by distance and time since the call. The quiet band runs parallel to the line where sound arrives."></canvas><div class="tip" id="tb"></div></div></figure>
+  <figure><h2><b>c</b>Closer callers, bigger drop</h2><div class="plot small"><canvas id="pc" role="img" aria-label="Drop in calling by distance to the caller, for both periods, with fin whales for comparison."></canvas><div class="tip" id="tc"></div></div></figure>
+</div>
+<details><summary>Methods, limits and data</summary>
+  <p><strong>Measure.</strong> Calls by slow-calling minke whales (last gap 2 minutes or more), compared with the number expected when the caller's timing is shifted by 2 to 15 minutes. Bands and bars are 95% intervals from resampling days. From 10 to 40 s after arrival, pairs 3 to 60 km apart: <span id="nums"></span>.</p>
+  <p><strong>Two periods.</strong> The pattern was found in 2013 to 2015, then tested once on 2016 to 2017 with rules fixed beforehand. Panel c's distance trend was a later test on 2013 to 2015.</p>
+  <p><strong>Animation.</strong> Colours are the measured values in panel b, 2016 to 2017, lightly smoothed. Meters show the measured rate for the 0 to 20, 20 to 40 and 40 to 60 km groups. Dots are 6,000 real calls at their real distance and time; height on screen is only for spacing. Whales are not to scale. Sound travels at 1.5 km/s.</p>
+  <p><strong>Limits.</strong> The first 10 s after a call are left out because recorders can miss calls that overlap. Both periods used the same hydrophones and software. This shows whales are affected by calls they hear, not what the calls mean. Fin whales were tested 2 to 12 s after arrival because they call faster. Not peer reviewed.</p>
+  <p><strong>Data.</strong> <a href="https://doi.org/10.82144/505c7146">Minke</a> and <a href="https://doi.org/10.82144/bc1e1512">fin whale</a> positions off Kauai, R. Guazzo, Naval Information Warfare Center Pacific, via OBIS-SEAMAP, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>, analysed and redrawn here. Minke recordings are described in <a href="https://doi.org/10.3389/fmars.2022.897298">Martin et al. 2022</a>. The original researchers were not involved.</p>
+  <div class="scroll"><table id="tab"><tr><th>Seconds since arrival</th><th>2016 to 2017 (95% interval)</th><th>2013 to 2015 (95% interval)</th></tr></table></div>
 </details>
+</div>
 <script>
 const D=__DATA__;
-const $=id=>document.getElementById(id), sea=$('sea'), cur=$('curve'), g=sea.getContext('2d'), c=cur.getContext('2d');
-const C=1.5, T0=-7, T1=112, RATE=9;
-const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let t=still?45:T0, on=!still, last=0, far=30, hover=null, W=0,H=0,w=0,h=0;
-// Pull sparse cells toward "usual", then smooth lightly across neighbours.
-const K=150, base=D.field.map((r,i)=>r.map((v,j)=>D.lag[j]<10?1:(v*D.n[i][j]+K)/(D.n[i][j]+K)));
+const $=i=>document.getElementById(i),C=1.5,INK='#14181b',MUTE='#5a646b',GRID='#e3e8ea',BLUE='#1c5cab',GREY='#8a949b',T0=-6,T1=118,RATE=9;
+const cv={};for(const i of ['sea','pa','pb','pc'])cv[i]={e:$(i),c:$(i).getContext('2d'),w:0,h:0,m:null};
+const mix=(a,b,p)=>a+(b-a)*p,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),pct=v=>{const n=Math.round((v-1)*100);return n>0?'+'+n+'%':n<0?'−'+-n+'%':'0%'};
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;let t=still?42:T0,on=!still,last=0,who=[12,30,50];
+// Pull sparse cells toward no change, then smooth lightly across neighbours.
+const K=150,base=D.field.map((r,i)=>r.map((v,j)=>D.lag[j]<8?1:(v*D.n[i][j]+K)/(D.n[i][j]+K)));
 const F=base.map((r,i)=>r.map((_,j)=>{let s=0,n=0;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const v=base[i+a]?.[j+b];if(v!==undefined){const q=(a?1:2)*(b?1:2);s+=v*q;n+=q}}return s/n}));
-const mix=(a,b,p)=>a+(b-a)*p, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-function field(km,s){if(s<0)return 1;const y=clamp(km/5-.5,0,F.length-1),x=clamp(s/4-.5,0,F[0].length-1),i=y|0,j=x|0,i2=Math.min(i+1,F.length-1),j2=Math.min(j+1,F[0].length-1);
-  return mix(mix(F[i][j],F[i][j2],x-j),mix(F[i2][j],F[i2][j2],x-j),y-i)}
-const mids=D.curve.map((_,i)=>(D.rel[i]+D.rel[i+1])/2);
-function curve(s){if(s<=mids[0]||s>=mids[mids.length-1])return 1;const x=(s-mids[0])/3,i=x|0;return mix(D.curve[i],D.curve[i+1],x-i)}
-function colour(v){const p=clamp((v-.76)/.27,0,1);return 'rgb('+[mix(3,18,p),mix(12,112,p),mix(22,134,p)].map(Math.round)+')'}
-const byT=D.sparks.map(s=>({km:s[0],s:s[1]+Math.random(),y:s[2]/360})).sort((a,b)=>a.s-b.s);
-const whale=new Path2D('M30 0C24-7 8-9-6-6C-14-4-20-2-25-1C-30-3-34-8-38-9C-37-5-35-2-34 0C-35 2-37 5-38 9C-34 8-30 3-25 1C-20 2-14 4-6 6C8 9 24 7 30 0Z M10-6L2-15L4-6Z M10 6L2 15L4 6Z');
-function size(){const d=Math.min(devicePixelRatio||1,2);for(const k of [sea,cur]){const r=k.getBoundingClientRect();k.width=r.width*d;k.height=r.height*d;k.getContext('2d').setTransform(d,0,0,d,0,0)}
-  W=sea.clientWidth;H=sea.clientHeight;w=cur.clientWidth;h=cur.clientHeight}
-const ox=()=>Math.max(44,W*.07), px=()=>(W-ox()-18)/60, oy=()=>H*.52;
-function put(x,y,k,fill,glow,flip){g.save();g.translate(x,y);g.scale(flip?-k:k,k);g.shadowColor=fill;g.shadowBlur=glow;g.fillStyle=fill;g.fill(whale);g.restore()}
-function drawSea(){
-  const x0=ox(),y0=oy(),s=px();g.fillStyle=colour(1);g.fillRect(0,0,W,H);
-  if(t>0)for(let km=60;km>0;km-=.5){g.fillStyle=colour(t<km/C?1:field(km,t));g.beginPath();g.arc(x0,y0,km*s,-Math.PI/2,Math.PI/2);g.lineTo(x0-40*s,y0+km*s);g.lineTo(x0-40*s,y0-km*s);g.fill()}
-  const v=g.createLinearGradient(0,0,0,H);v.addColorStop(0,'#04101a');v.addColorStop(.16,'#04101a00');v.addColorStop(.84,'#04101a00');v.addColorStop(1,'#04101a');g.fillStyle=v;g.fillRect(0,0,W,H);
-  for(const p of byT){const a=t-p.s;if(a<0)break;if(a>4||p.s<10)continue;
-    const r=p.km*s,m=Math.min(r,H*.44),yy=(p.y*2-1)*m,xx=Math.sqrt(r*r-yy*yy);g.globalAlpha=(1-a/4)*.75;g.fillStyle='#d9fbff';g.beginPath();g.arc(x0+xx,y0+yy,1.7,0,7);g.fill()}
-  g.globalAlpha=1;
-  if(t>0&&t*C<66){const r=t*C*s;g.strokeStyle='#ffb454';g.lineWidth=3;g.shadowColor='#ffb454';g.shadowBlur=18;g.globalAlpha=clamp((66-t*C)/8,0,1);g.beginPath();g.arc(x0,y0,r,-Math.PI/2,Math.PI/2);g.stroke();g.shadowBlur=0;g.globalAlpha=1}
-  const k=clamp(W/1000,.62,1.25),pulse=t>-1.5&&t<3?1:0;put(x0,y0,k*(1+.12*pulse),'#ffb454',pulse?34:12,false);
-  const q=curve(t-far/C),dim=clamp((q-.76)/.24,0,1),X=x0+far*s;
-  g.globalAlpha=.32+.68*dim;put(X,y0,k,'#ffffff',4+20*dim,true);g.globalAlpha=1;
-  const a=$('s1'),b=$('s2'),rel=t-far/C;a.style.left=Math.max(x0,48)+'px';a.style.top=(y0+24*k+8)+'px';a.style.color='#ffc981';a.style.opacity=t>-2&&t<9?1:0;
-  const say=rel<-1?(t>2?far+' km away':''):rel<8?'Hears it':rel<40?'Calls less':rel<66?'Back to usual':'';
-  if(say)b.textContent=say;b.style.left=clamp(X,70,W-70)+'px';b.style.top=(y0+24*k+8)+'px';b.style.opacity=say?1:0;
+function field(km,s){const y=clamp(km/5-.5,0,F.length-1),x=clamp(s/4-.5,0,F[0].length-1),i=y|0,j=x|0,a=Math.min(i+1,F.length-1),b=Math.min(j+1,F[0].length-1);return mix(mix(F[i][j],F[i][b],x-j),mix(F[a][j],F[a][b],x-j),y-i)}
+const stops=[[-.25,[11,50,104]],[-.16,[42,102,178]],[-.08,[143,184,222]],[0,[238,241,242]],[.1,[240,205,170]],[.25,[214,120,60]]];
+function colour(v){const d=clamp(v-1,-.25,.25);for(let i=1;i<stops.length;i++)if(d<=stops[i][0]){const [a,p]=stops[i-1],[b,q]=stops[i],u=(d-a)/(b-a);return 'rgb('+p.map((x,k)=>Math.round(mix(x,q[k],u)))+')'}}
+const mid=D.rel.slice(0,-1).map(v=>v+1.5);
+const smooth=a=>a.map((v,i)=>{let s=0,n=0;for(let k=-1;k<2;k++){const x=a[i+k];if(x!=null&&!Number.isNaN(x)){s+=x*(k?1:2);n+=k?1:2}}return n?s/n:1});
+const bands=D.late.bands.map(smooth);
+function rate(km,s){if(s<0||s>mid[mid.length-1])return 1;const a=bands[Math.min(2,km/20|0)],x=clamp((s-mid[0])/3,0,a.length-1),i=x|0;return mix(a[i],a[Math.min(i+1,a.length-1)],x-i)}
+const dots=D.sparks.map(s=>({km:s[0],s:s[1]+Math.random(),y:s[2]*2-1})).sort((a,b)=>a.s-b.s);
+const whale=new Path2D('M31 0C26-5 13-7-3-5.4C-13-4.4-21-2-27-.9C-31-2.6-34-6-39-8.4C-38.5-4.5-36.6-1.8-35.4 0C-36.6 1.8-38.5 4.5-39 8.4C-34 6-31 2.6-27 .9C-21 2-13 4.4-3 5.4C13 7 26 5 31 0ZM10-5.8C6-9-1-13-4-13.6C-3-11 0-8 3-5.6ZM10 5.8C6 9-1 13-4 13.6C-3 11 0 8 3 5.6Z');
+function size(){const d=Math.min(devicePixelRatio||1,2);for(const k in cv){const o=cv[k];o.w=o.e.clientWidth;o.h=o.e.clientHeight;o.e.width=o.w*d;o.e.height=o.h*d;o.c.setTransform(d,0,0,d,0,0)}heat=null;draw()}
+const txt=(c,s,x,y,o={})=>{c.font=(o.w||400)+' '+(o.z||13)+'px "Helvetica Neue",Helvetica,Arial,sans-serif';c.textAlign=o.a||'left';c.textBaseline=o.b||'alphabetic';if(o.halo){c.strokeStyle='#ffffffd9';c.lineWidth=4;c.lineJoin='round';c.strokeText(s,x,y)}c.fillStyle=o.f||INK;c.fillText(s,x,y)};
+const line=(c,x,y,X,Y,s=INK,w=1,d=[])=>{c.strokeStyle=s;c.lineWidth=w;c.setLineDash(d);c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke();c.setLineDash([])};
+const seaX=()=>{const o=cv.sea,l=o.w<600?34:74;return {l,s:(o.w-l-(o.w<600?16:26))/60}};
+function drawSea(){const {c,w,h}=cv.sea,{l,s}=seaX(),y0=h*.42,small=w<600;
+  c.fillStyle=colour(1);c.fillRect(0,0,w,h);
+  if(t>0)for(let km=60;km>0;km-=.2){c.fillStyle=colour(t<km/C?1:field(km,t));c.beginPath();c.arc(l,y0,km*s,0,7);c.fill()}
+  c.fillStyle=INK;for(const p of dots){const a=t-p.s;if(a<0)break;if(a>4)continue;const r=p.km*s,m=Math.min(r,h*.5),y=p.y*m;c.globalAlpha=(1-a/4)*.6;c.beginPath();c.arc(l+Math.sqrt(r*r-y*y),y0+y,1.5,0,7);c.fill()}c.globalAlpha=1;
+  if(t>0)for(let k=0;k<3;k++){const r=(t*C-k*1.1)*s;if(r>0&&r<62*s+40){c.strokeStyle=INK;c.lineWidth=k?1:2.6;c.globalAlpha=k?.4/k:1;c.beginPath();c.arc(l,y0,r,0,7);c.stroke()}}c.globalAlpha=1;
+  const z=small?.62:clamp(w/1150,.8,1.15),beat=t>-1.2&&t<2.5;
+  const put=(x,k,fill,flip)=>{c.save();c.translate(x,y0);c.scale(flip?-k:k,k);c.fillStyle=fill;c.strokeStyle=INK;c.lineWidth=1.6/k;c.lineJoin='round';c.fill(whale);c.stroke(whale);c.restore()};
+  put(l,z*(beat?1.13:1),INK,false);txt(c,'caller',l,y0+34*z,{a:'center',w:700,z:small?12:14,halo:1});
+  for(const km of who){const x=l+km*s,rel=t-km/C,v=t<0?1:rate(km,rel);put(x,z,'#fff',true);
+    // Meter: bar height is the measured calling rate; the tick marks the usual rate. The scale starts at zero.
+    const bw=small?13:18,bh=small?54:72,by=y0-20*z-10,full=1.1;c.fillStyle='#fff';c.strokeStyle=INK;c.lineWidth=1;c.fillRect(x-bw/2,by-bh,bw,bh);
+    const f=clamp(v/full,0,1);c.fillStyle=v<.975&&rel>0?colour(v-.02):'#9aa5ac';c.fillRect(x-bw/2,by-bh*f,bw,bh*f);c.strokeRect(x-bw/2,by-bh,bw,bh);
+    const u=by-bh/full;line(c,x-bw/2-6,u,x+bw/2+6,u,INK,1.6);
+    txt(c,rel>0&&rel<88?pct(v):'0%',x+bw/2+12,u+5,{w:700,z:small?12:15,halo:1});
+    txt(c,km+' km',x,y0+34*z,{a:'center',w:700,z:small?12:14,halo:1})}
+  // Distance axis and colour key.
+  const ay=h-(small?64:30);for(let k=0;k<=60;k+=small?20:10){line(c,l+k*s,ay,l+k*s,ay+5);txt(c,k+(k===60?' km':''),l+k*s,ay+19,{a:k===60?'right':'center',z:12,halo:1})}line(c,l,ay,l+60*s,ay);
+  const kw=small?120:170,kx=small?w-kw-20:w-kw-26,ky=small?h-32:16;for(let i=0;i<kw;i++){c.fillStyle=colour(.75+.35*i/kw);c.fillRect(kx+i,ky,1.5,9)}c.strokeStyle=INK;c.lineWidth=.8;c.strokeRect(kx,ky,kw,9);
+  for(const v of [.75,1,1.1])txt(c,pct(v),kx+kw*(v-.75)/.35,ky+22,{a:'center',z:11,halo:1});
+  txt(c,'calling vs usual',kx-8,ky+9,{a:'right',z:12,halo:1});
+  txt(c,t<0?'0 s':Math.round(t)+' s',small?12:18,small?24:30,{w:700,z:small?18:22,halo:1});
+  c.fillStyle=INK;c.beginPath();c.arc(small?16:23,small?38:48,2,0,7);c.fill();txt(c,'one real call',small?23:32,small?42:52,{z:12,halo:1});
 }
-const A=-12,B=88;
-const cx=s=>mix(w*.05+4,w*.95,(s-A)/(B-A)), cy=v=>mix(h-34,30,(v-.74)/(1.08-.74));
-function line(end){c.beginPath();mids.forEach((m,i)=>{if(m<=end)i?c.lineTo(cx(m),cy(D.curve[i])):c.moveTo(cx(m),cy(D.curve[i]))});if(end>mids[0]&&end<mids[mids.length-1])c.lineTo(cx(end),cy(curve(end)))}
-function drawCurve(){
-  c.clearRect(0,0,w,h);const rel=still?B:t-far/C,f=Math.max(12,Math.min(15,w/60));c.font='600 '+f+'px system-ui';
-  c.strokeStyle='#ffffff55';c.lineWidth=1;c.setLineDash([4,5]);c.beginPath();c.moveTo(cx(A),cy(1));c.lineTo(cx(B),cy(1));c.stroke();c.setLineDash([]);
-  c.strokeStyle='#ffb454';c.lineWidth=2;c.beginPath();c.moveTo(cx(0),16);c.lineTo(cx(0),h-26);c.stroke();
-  c.fillStyle='#ffc981';c.textAlign='left';c.fillText('sound arrives',cx(0)+8,22);
-  c.fillStyle='#a9c0c9';c.textAlign='right';c.fillText('usual calling',cx(B),cy(1)+f+8);
-  c.textAlign='center';for(const s of [20,40,60,80])c.fillText(s+' s',cx(s),h-10);
-  c.beginPath();c.moveTo(cx(4.5),cy(1));mids.forEach((m,i)=>{if(m>=4&&m<=43)c.lineTo(cx(m),cy(Math.min(1,D.curve[i])))});c.lineTo(cx(43),cy(1));c.closePath();c.fillStyle='#ffb45438';c.fill();
-  c.strokeStyle='#ffffff40';c.lineWidth=2;c.lineJoin='round';line(B);c.stroke();
-  c.strokeStyle='#ffffff';c.lineWidth=3;if(rel>mids[0]){line(rel);c.stroke()}
-  if(rel>A&&rel<B){c.fillStyle='#fff';c.beginPath();c.arc(cx(rel),cy(curve(rel)),6,0,7);c.fill()}
-  c.fillStyle='#fff';c.textAlign='left';c.font='700 '+clamp(w/38,19,34)+'px system-ui';c.fillText('16% fewer calls',cx(w<600?37:39),cy(.82));
-  const tip=$('tip');if(hover!==null){const i=clamp(Math.round((hover-mids[0])/3),0,mids.length-1),d=Math.round((D.curve[i]-1)*100);tip.textContent=(d>0?'+':'')+d+'% at '+Math.round(mids[i])+' s';tip.style.left=clamp(cx(mids[i]),60,w-60)+'px';tip.style.top=cy(D.curve[i])+'px';tip.style.opacity=1;c.fillStyle='#ffb454';c.beginPath();c.arc(cx(mids[i]),cy(D.curve[i]),5,0,7);c.fill()}else tip.style.opacity=0;
-}
-function draw(){drawSea();drawCurve()}
+const box=o=>({l:46,r:o.w-10,t:12,b:o.h-38});
+const Y=(b,v,lo=.6,hi=1.14)=>mix(b.b,b.t,(v-lo)/(hi-lo));
+function yaxis(c,b){for(const v of [.6,.7,.8,.9,1,1.1]){line(c,b.l,Y(b,v),b.r,Y(b,v),v===1?INK:GRID,1);txt(c,pct(v),b.l-7,Y(b,v),{a:'right',b:'middle',z:12,f:MUTE})}}
+function drawA(){const o=cv.pa,{c,w,h}=o,b=box(o);c.clearRect(0,0,w,h);const X=s=>mix(b.l,b.r,(s+12)/102);
+  c.fillStyle='#f1f4f6';c.fillRect(X(10),b.t,X(40)-X(10),b.b-b.t);yaxis(c,b);line(c,X(0),b.t,X(0),b.b,INK,1.6);txt(c,'sound arrives',X(0)+5,b.t+11,{z:12,w:700});
+  const lim=v=>clamp(v,.6,1.14),area=(d,f)=>{c.fillStyle=f;c.beginPath();mid.forEach((m,i)=>c.lineTo(X(m),Y(b,lim(d[2][i]))));for(let i=mid.length-1;i>=0;i--)c.lineTo(X(mid[i]),Y(b,lim(d[1][i])));c.fill()};
+  const path=(d,s,wd)=>{c.strokeStyle=s;c.lineWidth=wd;c.lineJoin='round';c.beginPath();mid.forEach((m,i)=>c.lineTo(X(m),Y(b,lim(d[0][i]))));c.stroke()};
+  area(D.early.curve,'#8a949b30');area(D.late.curve,'#1c5cab38');path(D.early.curve,GREY,2);path(D.late.curve,BLUE,2.4);
+  line(c,X(49),Y(b,.8),X(54),Y(b,.8),BLUE,3);txt(c,'2016-17',X(56),Y(b,.8),{b:'middle',w:700});line(c,X(49),Y(b,.72),X(54),Y(b,.72),GREY,3);txt(c,'2013-15',X(56),Y(b,.72),{b:'middle',w:700});
+  for(const s of [0,20,40,60,80]){line(c,X(s),b.b,X(s),b.b+4);txt(c,s,X(s),b.b+17,{a:'center',z:12,f:MUTE})}line(c,b.l,b.b,b.r,b.b);txt(c,'seconds since sound arrived',(b.l+b.r)/2,h-3,{a:'center',z:12,f:MUTE});
+  const tip=$('ta');if(o.m){const i=clamp(Math.round((mix(-12,90,(o.m.x-b.l)/(b.r-b.l))-mid[0])/3),0,mid.length-1),d=D.late.curve;c.fillStyle=BLUE;c.beginPath();c.arc(X(mid[i]),Y(b,d[0][i]),4.5,0,7);c.fill();show(tip,X(mid[i]),Y(b,d[0][i]),pct(d[0][i])+' ('+pct(d[1][i])+' to '+pct(d[2][i])+') at '+D.rel[i]+' to '+D.rel[i+1]+' s',w)}else tip.style.opacity=0}
+let heat=null;
+function drawB(){const o=cv.pb,{c,w,h}=o,b=box(o);c.clearRect(0,0,w,h);const X=s=>mix(b.l,b.r,s/120),V=k=>mix(b.b,b.t,k/60);
+  if(!heat){heat=document.createElement('canvas');heat.width=120;heat.height=60;const q=heat.getContext('2d');for(let i=0;i<120;i++)for(let j=0;j<60;j++){q.fillStyle=colour(field(j+.5,i+.5));q.fillRect(i,59-j,1,1)}}
+  c.imageSmoothingEnabled=true;c.drawImage(heat,b.l,b.t,b.r-b.l,b.b-b.t);
+  c.save();c.beginPath();c.rect(b.l,b.t,X(10)-b.l,b.b-b.t);c.clip();c.fillStyle='#fff';c.fillRect(b.l,b.t,X(10)-b.l,b.b-b.t);c.strokeStyle='#c4ccd0';c.lineWidth=1;for(let i=-300;i<300;i+=7){c.beginPath();c.moveTo(b.l+i,b.b);c.lineTo(b.l+i+b.b-b.t,b.t);c.stroke()}c.restore();
+  line(c,X(0),V(0),X(40),V(60),INK,2.4);txt(c,'sound arrives',X(42),V(56.5),{w:700,b:'middle',halo:1});txt(c,'quiet',X(44),V(29),{w:700,z:14,a:'center',b:'middle',halo:1});
+  if(t>0&&t<120){line(c,X(t),b.t,X(t),b.b,INK,1,[4,4]);for(const k of who){c.fillStyle='#fff';c.strokeStyle=INK;c.lineWidth=1.6;c.beginPath();c.arc(X(t),V(k),4,0,7);c.fill();c.stroke()}}
+  c.strokeStyle=INK;c.lineWidth=1;c.strokeRect(b.l,b.t,b.r-b.l,b.b-b.t);
+  for(const s of [0,30,60,90,120]){line(c,X(s),b.b,X(s),b.b+4);txt(c,s,X(s),b.b+17,{a:s===120?'right':'center',z:12,f:MUTE})}for(const k of [0,20,40,60]){line(c,b.l-4,V(k),b.l,V(k));txt(c,k,b.l-7,V(k),{a:'right',b:'middle',z:12,f:MUTE})}
+  txt(c,'seconds since the call',(b.l+b.r)/2,h-3,{a:'center',z:12,f:MUTE});c.save();c.translate(11,(b.t+b.b)/2);c.rotate(-Math.PI/2);txt(c,'km apart',0,0,{a:'center',z:12,f:MUTE});c.restore();
+  const tip=$('tb');if(o.m){const s=mix(0,120,(o.m.x-b.l)/(b.r-b.l)),k=mix(0,60,(b.b-o.m.y)/(b.b-b.t));if(s>=0&&s<=120&&k>=0&&k<=60)show(tip,o.m.x,o.m.y,(s<10?'not measured':pct(field(k,s)))+' at '+Math.round(k)+' km, '+Math.round(s)+' s',w);else tip.style.opacity=0}else tip.style.opacity=0}
+function drawC(){const o=cv.pc,{c,w,h}=o,b=box(o);c.clearRect(0,0,w,h);yaxis(c,b);const X=i=>mix(b.l,b.r,(i+.5)/4),tip=$('tc');let near=null;
+  line(c,mix(b.l,b.r,.75),b.t,mix(b.l,b.r,.75),b.b,'#b9c2c8',1,[3,4]);
+  const pt=(x,m,lo,hi,f,name)=>{line(c,x,Y(b,Math.max(lo,.6)),x,Y(b,hi),f,2.4);c.fillStyle=f;c.strokeStyle='#fff';c.lineWidth=1.5;c.beginPath();c.arc(x,Y(b,m),5.5,0,7);c.fill();c.stroke();if(o.m&&Math.abs(o.m.x-x)<8)near=[x,Y(b,hi),name+': '+pct(m)+' ('+pct(lo)+' to '+pct(hi)+')']};
+  ['3-20','20-40','40-60'].forEach((n,i)=>{const e=D.early.dose,l=D.late.dose;pt(X(i)-8,e[0][i],e[1][i],e[2][i],GREY,'2013-15');pt(X(i)+8,l[0][i],l[1][i],l[2][i],BLUE,'2016-17');txt(c,n,X(i),b.b+17,{a:'center',z:12,f:MUTE})});
+  pt(X(3),...D.fin,INK,'Fin whales');txt(c,'fin whales',X(3),b.b+17,{a:'center',z:12,f:MUTE});line(c,b.l,b.b,b.r,b.b);txt(c,'km from caller',mix(b.l,b.r,.375),h-3,{a:'center',z:12,f:MUTE});
+  if(near)show(tip,near[0],near[1],near[2],w);else tip.style.opacity=0}
+function show(e,x,y,s,w){e.textContent=s;const k=e.offsetWidth/2+2;e.style.left=clamp(x,k,Math.max(k,w-k))+'px';e.style.top=Math.max(30,y)+'px';e.style.opacity=1}
+function draw(){drawSea();drawA();drawB();drawC()}
 function step(n){const d=Math.min(.05,(n-last)/1000);last=n;if(on){t+=d*RATE;if(t>T1)t=T0}draw();requestAnimationFrame(step)}
-function label(){$('play').textContent=on?'❚❚':'▶';$('play').setAttribute('aria-label',on?'Pause':'Play')}
-$('play').onclick=()=>{on=!on;label()};
-let drag=false;const move=e=>{const r=sea.getBoundingClientRect();far=clamp(Math.round((e.clientX-r.left-ox())/px()),10,55)};
-sea.onpointerdown=e=>{drag=true;sea.setPointerCapture(e.pointerId);move(e)};sea.onpointermove=e=>{if(drag)move(e)};sea.onpointerup=sea.onpointercancel=()=>drag=false;
-cur.onpointermove=e=>{const r=cur.getBoundingClientRect();hover=mix(A,B,(e.clientX-r.left-w*.05-4)/(w*.9-4))};cur.onpointerleave=()=>hover=null;
-$('tab').insertAdjacentHTML('beforeend',mids.map((m,i)=>'<tr><td>'+D.rel[i]+' to '+D.rel[i+1]+'</td><td>'+Math.round(D.curve[i]*100)+'%</td></tr>').join(''));
+const label=()=>{$('play').textContent=on?'❚❚':'▶';$('play').setAttribute('aria-label',on?'Pause':'Play')};$('play').onclick=()=>{on=!on;label()};
+for(const k of ['pa','pb','pc']){const o=cv[k];o.e.onpointermove=o.e.onpointerdown=e=>{const r=o.e.getBoundingClientRect();o.m={x:e.clientX-r.left,y:e.clientY-r.top}};o.e.onpointerleave=()=>o.m=null}
+// Drag any listener along the distance axis.
+let held=-1;const at=e=>{const r=cv.sea.e.getBoundingClientRect(),q=seaX();return (e.clientX-r.left-q.l)/q.s};
+cv.sea.e.onpointerdown=e=>{const k=at(e);let b=0;who.forEach((v,i)=>{if(Math.abs(v-k)<Math.abs(who[b]-k))b=i});if(Math.abs(who[b]-k)<6){held=b;cv.sea.e.setPointerCapture(e.pointerId)}};
+cv.sea.e.onpointermove=e=>{if(held>=0){const lo=held?who[held-1]+8:6,hi=held<2?who[held+1]-8:57;who[held]=clamp(Math.round(at(e)),lo,hi)}};cv.sea.e.onpointerup=cv.sea.e.onpointercancel=()=>held=-1;
+const iv=(d,i)=>pct(d[0][i])+' ('+pct(d[1][i])+' to '+pct(d[2][i])+')';
+$('sub').textContent='Off Kauai, Hawaii. '+(D.late.tracks+D.early.tracks).toLocaleString('en-US')+' whale tracks, '+(D.late.days+D.early.days)+' days';
+$('nums').textContent=iv(D.late.all,0)+' in 2016 to 2017 and '+iv(D.early.all,0)+' in 2013 to 2015';
+$('tab').insertAdjacentHTML('beforeend',mid.map((_,i)=>'<tr><td>'+D.rel[i]+' to '+D.rel[i+1]+'</td><td>'+iv(D.late.curve,i)+'</td><td>'+iv(D.early.curve,i)+'</td></tr>').join(''));
 window.demo={set:v=>{t=v;on=false;label();draw()}};
 addEventListener('resize',size);size();label();requestAnimationFrame(n=>{last=n;step(n)});
 </script>
