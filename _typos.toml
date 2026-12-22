@@ -1,3 +1,4 @@
 [default.extend-words]
+nd = "nd"
 # Ba is the NOAA Perch species code for Minke whale (Balaenoptera acutorostrata)
 Ba = "Ba"

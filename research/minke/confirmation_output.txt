@@ -1,0 +1,10 @@
+confirmation tracks 1377 directed pairs 6980 days 154
+1 slow: after/before arrival 0.868 95% [0.8381, 0.8951] by season {2016: 0.905, 2017: 0.844}
+  slow: before arrival alone 1.025 | dip, all distances 0.841 95% [0.8115, 0.8695] by season {2016: 0.889, 2017: 0.806} counts 23690 of 28175
+1 fast: after/before arrival 0.979 95% [0.9419, 1.0036] by season {2016: 0.97, 2017: 1.012}
+  fast: before arrival alone 1.016 | dip, all distances 0.994 95% [0.9854, 1.0027] by season {2016: 0.992, 2017: 1.001} counts 23110 of 23253
+2 slowness 0.60 s/km 95% [0.3213, 0.8] start 10 s, deepest ratio 0.845, includes 0.67: True
+3 listener: extra skipped 0.0001 95% [-0.0043, 0.0051] cycles near 10853
+3 caller: extra skipped 0.0032 95% [-0.0013, 0.0082] cycles near 9977
+4 later by -0.13 s 95% [-1.2731, 1.0399]
+RULES PASSED {1: True, 2: True, 3: True, 4: False} ALL False
